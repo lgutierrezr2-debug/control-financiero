@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Financiero | Negocio de Producción</title>
+<style>
+:root{--navy:#172b4d;--blue:#245b86;--teal:#147d82;--bg:#f3f6fa;--card:#fff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--green:#16804a;--red:#c2413b;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#142b4a,#245b86);color:white;padding:22px 28px}
+header h1{margin:0;font-size:23px}header p{margin:6px 0 0;color:#dbeafe;font-size:13px}
+.shell{display:flex;min-height:calc(100vh - 92px)}nav{width:225px;background:#fff;border-right:1px solid var(--line);padding:18px 12px}
+nav button{display:block;width:100%;text-align:left;padding:12px 13px;margin:3px 0;border:0;border-radius:9px;background:white;color:#334155;cursor:pointer;font-size:14px}
+nav button.active,nav button:hover{background:#eaf2f9;color:var(--blue);font-weight:700}
+main{padding:24px;width:calc(100% - 225px);max-width:1500px;margin:0 auto}
+h2{margin:0 0 6px;font-size:22px}.sub{color:var(--muted);font-size:13px;margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 2px 8px #0f172a08}
+.klabel{font-size:12px;color:var(--muted)}.kvalue{font-size:25px;font-weight:750;margin-top:8px}.green{color:var(--green)}.red{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}.panel h3{font-size:15px;margin:0 0 15px}
+label{display:block;font-size:12px;font-weight:650;color:#475569;margin:0 0 6px}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.field{margin-bottom:12px}.wide{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#e8eef5;color:#24445f}.btn.danger{background:#fff0ef;color:#a52e28}
+table{border-collapse:collapse;width:100%;font-size:12px}th{text-align:left;background:#f1f5f9;color:#475569;font-weight:700}td,th{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}td.num{text-align:right;white-space:nowrap}
+.tablewrap{overflow:auto}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#e8f5ed;color:#166534;font-size:11px}.pill.pending{background:#fff4d6;color:#925d00}
+.section{display:none}.section.active{display:block}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.empty{text-align:center;color:var(--muted);padding:25px}.barrow{display:grid;grid-template-columns:145px 1fr 100px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.bar{height:10px;border-radius:20px;background:#e8eef5;overflow:hidden}.bar span{display:block;height:100%;background:var(--teal);border-radius:20px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.month{max-width:180px}
+@media(max-width:900px){.shell{display:block}nav{width:100%;display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}nav button{min-width:max-content;width:auto}.shell main{width:100%;padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}header{padding:18px}.kvalue{font-size:20px}}
+</style></head>
+<body>
+<header><h1>Control Financiero</h1><p>Administración · Producción y fabricación · Valores en dólares estadounidenses (USD)</p></header>
+<div class="shell">
+<nav id="nav">
+<button class="active" data-tab="dashboard">▦ &nbsp; Panel general</button>
+<button data-tab="movimientos">↔ &nbsp; Ingresos y gastos</button>
+<button data-tab="nomina">♙ &nbsp; Nómina</button>
+<button data-tab="maquinas">⚙ &nbsp; Máquinas</button>
+<button data-tab="mantenimiento">🔧 &nbsp; Mantenimiento</button>
+<button data-tab="informes">▤ &nbsp; Informes</button>
+</nav>
+<main>
+<section id="dashboard" class="section active">
+<div class="toolbar"><div><h2>Panel general</h2><p class="sub">Resumen de ingresos menos todos los gastos y distribuciones registrados, incluida la nómina.</p></div><input class="month" type="month" id="dashMonth"></div>
+<div class="cards">
+<div class="card"><div class="klabel">Ingresos del mes</div><div class="kvalue green" id="kIncome">$0</div></div>
+<div class="card"><div class="klabel">Gastos del mes</div><div class="kvalue red" id="kExpense">$0</div></div>
+<div class="card"><div class="klabel">Saldo después de gastos</div><div class="kvalue" id="kResult">$0</div></div>
+<div class="card"><div class="klabel">Gastos pendientes</div><div class="kvalue" id="kPending">$0</div></div>
+</div>
+<div class="grid2"><div class="panel"><h3>Gastos por categoría</h3><div id="categoryBars"></div></div><div class="panel"><h3>Últimos movimientos</h3><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Valor</th></tr></thead><tbody id="recentRows"></tbody></table></div></div></div>
+<p class="note">El saldo es ingresos menos gastos registrados. La nómina se descuenta automáticamente al guardarla en su módulo. Registra arriendo, servicios, insumos y mantenimiento en Ingresos y gastos para ver cómo se distribuyó el dinero. No registres la nómina dos veces.</p>
+</section>
+
+<section id="movimientos" class="section">
+<h2>Ingresos y gastos</h2><p class="sub">Registra cada movimiento de dinero una sola vez.</p>
+<div class="panel">
+<form id="movementForm"><input type="hidden" id="mId">
+<div class="formgrid">
+<div class="field"><label>Fecha *</label><input required type="date" id="mDate"></div>
+<div class="field"><label>Tipo *</label><select id="mType"><option>Ingreso</option><option>Gasto</option></select></div>
+<div class="field"><label>Categoría *</label><select id="mCategory"></select></div>
+<div class="field"><label>Descripción *</label><input required id="mDesc" placeholder="Ej. pago de arriendo"></div>
+<div class="field"><label>Tercero / proveedor</label><input id="mThird"></div>
+<div class="field"><label>Valor (USD) *</label><input required type="number" min="0" step="1" id="mValue"></div>
+<div class="field"><label>Forma de pago</label><select id="mMethod"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option><option>PSE</option><option>Otro</option></select></div>
+<div class="field"><label>Estado</label><select id="mStatus"><option>Pagado</option><option>Pendiente</option></select></div>
+<div class="field"><label>Soporte / factura</label><input id="mSupport" placeholder="Número o referencia"></div>
+</div><div class="actions"><button class="btn" type="submit">Guardar movimiento</button><button class="btn secondary" type="button" onclick="resetMovement()">Limpiar</button></div>
+</form></div>
+<div class="panel" style="margin-top:16px"><div class="toolbar"><h3>Historial de movimientos</h3><input id="moveSearch" placeholder="Buscar concepto o tercero" style="max-width:260px"></div><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Concepto</th><th>Estado</th><th>Valor</th><th>Acciones</th></tr></thead><tbody id="movementRows"></tbody></table></div></div>
+</section>
+
+<section id="nomina" class="section">
+<h2>Control de nómina</h2><p class="sub">Cada registro de nómina genera automáticamente un gasto de categoría Nómina y se descuenta del saldo del mes. No vuelvas a registrar ese mismo pago en Ingresos y gastos.</p>
+<div class="panel"><form id="payForm"><input type="hidden" id="pId"><div class="formgrid">
+<div class="field"><label>Periodo *</label><input type="month" id="pPeriod" required></div><div class="field"><label>Empleado *</label><input id="pName" required></div><div class="field"><label>Cargo</label><input id="pRole"></div>
+<div class="field"><label>Salario base</label><input type="number" min="0" id="pSalary" value="0"></div><div class="field"><label>Auxilios / extras</label><input type="number" min="0" id="pExtras" value="0"></div><div class="field"><label>Deducciones empleado</label><input type="number" min="0" id="pDeductions" value="0"></div>
+<div class="field"><label>Aportes empleador</label><input type="number" min="0" id="pEmployer" value="0"></div><div class="field"><label>Estado</label><select id="pStatus"><option>Pendiente</option><option>Pagado</option></select></div>
+</div><div class="actions"><button class="btn">Guardar nómina</button></div></form></div>
+<div class="panel" style="margin-top:16px"><div class="tablewrap"><table><thead><tr><th>Periodo</th><th>Empleado</th><th>Neto a pagar</th><th>Costo empresa estimado</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="payRows"></tbody></table></div></div>
+<p class="note">El costo que descuenta del saldo es salario base + extras/auxilios + aportes empleador. Las deducciones del empleado reducen el neto a pagar, pero no reducen el costo total de la empresa. La plantilla no calcula obligaciones legales automáticamente; valida los valores con tu contador.</p>
+</section>
+
+<section id="maquinas" class="section">
+<h2>Inventario de máquinas</h2><p class="sub">Identifica los equipos y controla su estado.</p>
+<div class="panel"><form id="machineForm"><input type="hidden" id="eId"><div class="formgrid">
+<div class="field"><label>Código *</label><input id="eCode" required></div><div class="field"><label>Máquina / equipo *</label><input id="eName" required></div><div class="field"><label>Marca / modelo</label><input id="eModel"></div>
+<div class="field"><label>Fecha de compra</label><input type="date" id="eDate"></div><div class="field"><label>Valor de compra (USD)</label><input type="number" min="0" id="eValue" value="0"></div><div class="field"><label>Estado</label><select id="eStatus"><option>Operativa</option><option>En mantenimiento</option><option>Fuera de servicio</option></select></div>
+<div class="field wide"><label>Ubicación / observaciones</label><input id="eNotes"></div></div><div class="actions"><button class="btn">Guardar máquina</button></div></form></div>
+<div class="panel" style="margin-top:16px"><div class="tablewrap"><table><thead><tr><th>Código</th><th>Equipo</th><th>Compra</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="machineRows"></tbody></table></div></div>
+</section>
+
+<section id="mantenimiento" class="section">
+<h2>Mantenimiento</h2><p class="sub">Historial de intervenciones, costos y próximas revisiones.</p>
+<div class="panel"><form id="maintForm"><input type="hidden" id="tId"><div class="formgrid">
+<div class="field"><label>Fecha *</label><input type="date" id="tDate" required></div><div class="field"><label>Máquina *</label><select id="tMachine" required></select></div><div class="field"><label>Tipo</label><select id="tType"><option>Preventivo</option><option>Correctivo</option><option>Emergencia</option></select></div>
+<div class="field"><label>Trabajo realizado *</label><input id="tWork" required></div><div class="field"><label>Técnico / proveedor</label><input id="tProvider"></div><div class="field"><label>Costo (USD)</label><input type="number" min="0" id="tCost" value="0"></div>
+<div class="field"><label>Próximo mantenimiento</label><input type="date" id="tNext"></div><div class="field"><label>Estado</label><select id="tStatus"><option>Pagado</option><option>Pendiente</option></select></div>
+</div><div class="actions"><button class="btn">Guardar mantenimiento</button></div></form></div>
+<div class="panel" style="margin-top:16px"><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Máquina</th><th>Tipo</th><th>Trabajo</th><th>Próximo</th><th>Costo</th><th>Acciones</th></tr></thead><tbody id="maintRows"></tbody></table></div></div>
+<p class="note">Para incluir el costo en el dashboard, registra el desembolso una sola vez en Ingresos y gastos con categoría “Mantenimiento máquinas”.</p>
+</section>
+
+<section id="informes" class="section">
+<h2>Informes</h2><p class="sub">Consulta los movimientos por periodo y exporta la información a CSV para abrirla en Excel.</p>
+<div class="panel"><div class="toolbar"><div><label>Mes del informe</label><input type="month" id="reportMonth" class="month"></div><button class="btn" onclick="exportCSV()">Exportar movimientos CSV</button></div>
+<div class="cards"><div class="card"><div class="klabel">Ingresos</div><div class="kvalue green" id="rIncome">$0</div></div><div class="card"><div class="klabel">Gastos</div><div class="kvalue red" id="rExpense">$0</div></div><div class="card"><div class="klabel">Balance</div><div class="kvalue" id="rBalance">$0</div></div><div class="card"><div class="klabel">Pendiente</div><div class="kvalue" id="rPending">$0</div></div></div>
+<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Descripción</th><th>Estado</th><th>Valor</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+</section>
+</main></div>
+<script>
+const KEY='control_financiero_produccion_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"movements":[],"payroll":[],"machines":[],"maintenance":[]}');
+const categories=['Ventas','Otros ingresos','Arriendo','Servicios públicos','Insumos / materia prima','Nómina','Mantenimiento máquinas','Transporte','Administración','Impuestos','Otros gastos'];
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(n)||0);
+const today=()=>new Date().toISOString().slice(0,10), thisMonth=()=>today().slice(0,7);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function blank(msg,cols){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`}
+function status(s){return `<span class="pill ${s==='Pendiente'?'pending':''}">${esc(s)}</span>`}
+function monthData(m){return db.movements.filter(x=>(x.date||'').slice(0,7)===m)}
+function totals(rows){let income=0,expense=0,pending=0;rows.forEach(x=>{if(x.type==='Ingreso')income+=+x.value;else {expense+=+x.value;if(x.status==='Pendiente')pending+=+x.value}});return {income,expense,pending,balance:income-expense}}
+function renderDashboard(){
+ const m=$('dashMonth').value||thisMonth(),r=monthData(m),t=totals(r);
+ $('kIncome').textContent=money(t.income);$('kExpense').textContent=money(t.expense);$('kResult').textContent=money(t.balance);$('kResult').className='kvalue '+(t.balance>=0?'green':'red');$('kPending').textContent=money(t.pending);
+ let sums={};r.filter(x=>x.type==='Gasto').forEach(x=>sums[x.category]=(sums[x.category]||0)+ +x.value);
+ let entries=Object.entries(sums).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...entries.map(x=>x[1]));
+ $('categoryBars').innerHTML=entries.length?entries.map(([k,v])=>`<div class="barrow"><span>${esc(k)}</span><div class="bar"><span style="width:${v/max*100}%"></span></div><b>${money(v)}</b></div>`).join(''):'<div class="empty">Aún no hay gastos registrados en este mes.</div>';
+ let recent=[...r].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,7);
+ $('recentRows').innerHTML=recent.length?recent.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${esc(x.type)}</td><td class="num">${money(x.value)}</td></tr>`).join(''):blank('Sin movimientos para este periodo.',4);
+}
+function renderMovements(){
+ let q=($('moveSearch').value||'').toLowerCase(),arr=[...db.movements].filter(x=>(x.desc+' '+x.third).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('movementRows').innerHTML=arr.length?arr.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}<br><span class="note">${esc(x.third||'')}</span></td><td>${status(x.status)}</td><td class="num">${money(x.value)}</td><td><button class="btn secondary" onclick="editMovement('${x.id}')">Editar</button> <button class="btn danger" onclick="del('movements','${x.id}')">Eliminar</button></td></tr>`).join(''):blank('No hay movimientos registrados.',7);
+}
+function resetMovement(){ $('movementForm').reset();$('mId').value='';$('mDate').value=today();$('mType').value='Gasto';updateCategories()}
+function updateCategories(){let type=$('mType').value;let opts=type==='Ingreso'?categories.slice(0,2):categories.slice(2);$('mCategory').innerHTML=opts.map(x=>`<option>${x}</option>`).join('')}
+$('mType').addEventListener('change',updateCategories);
+$('movementForm').addEventListener('submit',e=>{e.preventDefault();let obj={id:$('mId').value||id(),date:$('mDate').value,type:$('mType').value,category:$('mCategory').value,desc:$('mDesc').value.trim(),third:$('mThird').value.trim(),value:+$('mValue').value,method:$('mMethod').value,status:$('mStatus').value,support:$('mSupport').value.trim()};if(!obj.value&&obj.value!==0)return;let i=db.movements.findIndex(x=>x.id===obj.id);if(i>=0)db.movements[i]=obj;else db.movements.push(obj);resetMovement();save()});
+function editMovement(i){let x=db.movements.find(a=>a.id===i);if(!x)return;$('mId').value=x.id;$('mDate').value=x.date;$('mType').value=x.type;updateCategories();$('mCategory').value=x.category;$('mDesc').value=x.desc;$('mThird').value=x.third;$('mValue').value=x.value;$('mMethod').value=x.method;$('mStatus').value=x.status;$('mSupport').value=x.support;show('movimientos');window.scrollTo(0,0)}
+function renderPayroll(){$('payRows').innerHTML=db.payroll.length?db.payroll.map(x=>`<tr><td>${esc(x.period)}</td><td>${esc(x.name)}<br><span class="note">${esc(x.role)}</span></td><td class="num">${money(x.salary+x.extras-x.deductions)}</td><td class="num">${money(x.salary+x.extras+x.employer)}</td><td>${status(x.status)}</td><td><button class="btn secondary" onclick="editPayroll('${x.id}')">Editar</button> <button class="btn danger" onclick="del('payroll','${x.id}')">Eliminar</button></td></tr>`).join(''):blank('No hay registros de nómina.',6)}
+$('payForm').addEventListener('submit',e=>{e.preventDefault();let pid=$('pId').value||id();let old=db.payroll.find(x=>x.id===pid);let obj={id:pid,period:$('pPeriod').value,name:$('pName').value,role:$('pRole').value,salary:+$('pSalary').value,extras:+$('pExtras').value,deductions:+$('pDeductions').value,employer:+$('pEmployer').value,status:$('pStatus').value};obj.net=obj.salary+obj.extras-obj.deductions;obj.cost=obj.salary+obj.extras+obj.employer;obj.movementId=old?.movementId||('nomina_'+pid);let movement={id:obj.movementId,date:obj.period+'-01',type:'Gasto',category:'Nómina',desc:'Nómina - '+obj.name+' ('+obj.period+')',third:obj.name,value:obj.cost,method:'Transferencia',status:obj.status,support:'Generado desde Control de nómina'};let mi=db.movements.findIndex(x=>x.id===obj.movementId);if(mi>=0)db.movements[mi]=movement;else db.movements.push(movement);let pi=db.payroll.findIndex(x=>x.id===pid);if(pi>=0)db.payroll[pi]=obj;else db.payroll.push(obj);$('payForm').reset();$('pId').value='';save()});
+function editPayroll(pid){let x=db.payroll.find(a=>a.id===pid);if(!x)return;$('pId').value=x.id;$('pPeriod').value=x.period;$('pName').value=x.name;$('pRole').value=x.role;$('pSalary').value=x.salary;$('pExtras').value=x.extras;$('pDeductions').value=x.deductions;$('pEmployer').value=x.employer;$('pStatus').value=x.status;show('nomina');window.scrollTo(0,0)}
+function renderMachines(){$('machineRows').innerHTML=db.machines.length?db.machines.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}<br><span class="note">${esc(x.model)}</span></td><td>${esc(x.date||'—')}</td><td>${status(x.status)}</td><td><button class="btn danger" onclick="del('machines','${x.id}')">Eliminar</button></td></tr>`).join(''):blank('No hay máquinas registradas.',5);$('tMachine').innerHTML='<option value="">Selecciona una máquina</option>'+db.machines.map(x=>`<option value="${esc(x.id)}">${esc(x.code)} — ${esc(x.name)}</option>`).join('')}
+$('machineForm').addEventListener('submit',e=>{e.preventDefault();db.machines.push({id:id(),code:$('eCode').value,name:$('eName').value,model:$('eModel').value,date:$('eDate').value,value:+$('eValue').value,status:$('eStatus').value,notes:$('eNotes').value});$('machineForm').reset();save()});
+function renderMaintenance(){$('maintRows').innerHTML=db.maintenance.length?db.maintenance.map(x=>{let m=db.machines.find(y=>y.id===x.machine);return `<tr><td>${esc(x.date)}</td><td>${esc(m?m.code+' — '+m.name:'Máquina eliminada')}</td><td>${esc(x.type)}</td><td>${esc(x.work)}<br><span class="note">${esc(x.provider)}</span></td><td>${esc(x.next||'—')}</td><td class="num">${money(x.cost)}</td><td><button class="btn danger" onclick="del('maintenance','${x.id}')">Eliminar</button></td></tr>`}).join(''):blank('No hay mantenimientos registrados.',7)}
+$('maintForm').addEventListener('submit',e=>{e.preventDefault();db.maintenance.push({id:id(),date:$('tDate').value,machine:$('tMachine').value,type:$('tType').value,work:$('tWork').value,provider:$('tProvider').value,cost:+$('tCost').value,next:$('tNext').value,status:$('tStatus').value});$('maintForm').reset();save()});
+function del(group,i){if(confirm('¿Eliminar este registro? Esta acción no se puede deshacer.')){if(group==='payroll'){let x=db.payroll.find(a=>a.id===i);if(x?.movementId)db.movements=db.movements.filter(m=>m.id!==x.movementId)}db[group]=db[group].filter(x=>x.id!==i);save()}}
+function renderReport(){let m=$('reportMonth').value||thisMonth(),r=monthData(m),t=totals(r);$('rIncome').textContent=money(t.income);$('rExpense').textContent=money(t.expense);$('rBalance').textContent=money(t.balance);$('rPending').textContent=money(t.pending);$('reportRows').innerHTML=r.length?r.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}</td><td>${status(x.status)}</td><td class="num">${money(x.value)}</td></tr>`).join(''):blank('Sin movimientos en este mes.',6)}
+function exportCSV(){let rows=[['Fecha','Tipo','Categoría','Descripción','Tercero','Forma de pago','Estado','Valor USD','Soporte'],...db.movements.map(x=>[x.date,x.type,x.category,x.desc,x.third,x.method,x.status,x.value,x.support])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='movimientos_negocio.csv';a.click();URL.revokeObjectURL(a.href)}
+function show(tab){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render()}
+function render(){renderDashboard();renderMovements();renderPayroll();renderMachines();renderMaintenance();renderReport()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+$('dashMonth').value=thisMonth();$('reportMonth').value=thisMonth();$('dashMonth').addEventListener('change',renderDashboard);$('reportMonth').addEventListener('change',renderReport);$('moveSearch').addEventListener('input',renderMovements);
+resetMovement();render();
+</script></body></html>
